@@ -87,7 +87,7 @@ fn set_color(c)
     print_escape(buff);
 }
 
-fn reset_color(c)
+fn reset_color()
 {
     print_escape("[0m");
 }
@@ -297,7 +297,7 @@ fn draw_circle(x, y, diam, color)
     jump loop ~ i < bound;
 }
 
-fn draw(balls, width, height)
+fn draw(balls)
 {
     put colors = [41, 42, 43, 44, 45, 46, 47, 100, 101, 102, 103, 104, 105, 106, 107];
     buffer_start();
