@@ -236,6 +236,11 @@ fn Lex::Tokenize(path)
         jump skip_emit ~ Bool::Not(emit);
             jump skip_push ~ last == Lex::Kind::NONE;
             jump skip_push ~ last == Lex::Kind::FORMAT;
+
+                jump buff_not_empty ~ buffer != iter;
+                    put buffer.0 = '\0';
+                lab buff_not_empty;
+
                 put info = Arena::New(arena, Lex::Info);
                 put info.Lex::Info::LINENO = lineno;
                 put info.Lex::Info::PATH   = path;
