@@ -9,7 +9,11 @@ seq Mem
     NULL 
 }
 
-
+/// @note: Sets all quads to value.
+/// @arg buf: Array to be written into.
+/// @arg value: Value to write.
+/// @arg count: Amount of quads to write.
+/// @tags: mem memory set write setall array memset
 fn Mem::Set(buf, value, count)
 {
     put i = 0;
@@ -20,7 +24,11 @@ fn Mem::Set(buf, value, count)
 }
 
 
-// copy forwards
+/// @note: Copies forwards (index is incremented). Use for backward moves.
+/// @arg dst: Array to be written into.
+/// @arg src: Array to take values from.
+/// @arg count: Amount of quads to copy over.
+/// @tags: mem memory copy forward
 fn Mem::CpyF(dst, src, count)
 {
     put i = 0;
@@ -30,7 +38,11 @@ fn Mem::CpyF(dst, src, count)
     jump loop; lab done;
 }
 
-// copy backwards
+/// @note: Copies backwards (index is decremented). Use for forward moves.
+/// @arg dst: Array to be written into.
+/// @arg src: Array to take values from.
+/// @arg count: Amount of quads to copy over.
+/// @tags: mem memory copy backward
 fn Mem::CpyB(dst, src, count)
 {
     put i = count;
@@ -40,7 +52,11 @@ fn Mem::CpyB(dst, src, count)
     jump loop; lab done;
 }
 
-// select copy direction
+/// @note: Copies in the correct direction. Use for moves in a buffer.
+/// @arg dst: Array to be written into.
+/// @arg src: Array to take values from.
+/// @arg count: Amount of quads to copy over.
+/// @tags: mem memory copy backward forward
 fn Mem::Cpy(dst, src, count)
 {
     jump done ~ dst == src;
@@ -53,7 +69,11 @@ fn Mem::Cpy(dst, src, count)
     lab done; 
 }
 
-
+/// @note: Copies forwards. Writes first byte of each src quad into dst.
+/// @arg dst: Byte array to be written into.
+/// @arg src: Quad array to take values from.
+/// @arg count: Amount of values to copy over.
+/// @tags: mem memory copy backward forward bytes tobytes
 fn Mem::ToBytes(dst, src, count)
 {
     put i = 0;
@@ -63,6 +83,11 @@ fn Mem::ToBytes(dst, src, count)
     jump loop ~ i < count;
 }
 
+/// @note: Copies forwards. Writes each byte into a whole quad (rest is set to zeroes).
+/// @arg dst: Quad array to be written into.
+/// @arg src: Byte array to take values from.
+/// @arg count: Amount of values to copy over.
+/// @tags: mem memory copy backward forward bytes frombytes toquad
 fn Mem::FromBytes(dst, src, count)
 {
     put i = 0;
@@ -73,7 +98,10 @@ fn Mem::FromBytes(dst, src, count)
 }
 
 
-
+/// @returns: Old end address of the heap.
+/// @note: You can use signed values to shrink the heap.
+/// @arg inc: The amount of quads to increase the heap by.
+/// @tags: mem memory copy heap brk break
 fn Mem::SmartBreak(inc)
 {
     static 1 ~ curr;
@@ -89,7 +117,13 @@ fn Mem::SmartBreak(inc)
 }
 
 
-
+/// @returns: Index of target in buffer.
+/// @note: Performs a linear search.
+/// @arg buffer: Array to conduct the search in.
+/// @arg target: Value to find.
+/// @arg length: Length of array.
+/// @arg default: Value to return on a fail.
+/// @tags: mem memory search find linear array
 fn Mem::Offset(buffer, target, length, default)
     // like `memchr` but returns offset into buffer.
     // if not found, returns default.
@@ -107,20 +141,32 @@ lab found;   return offset;
 }
 
 
-
+/// @returns: Value at the bit in BE order.
+/// @arg num: Number to read the bit from.
+/// @arg bit: The index of the bit.
+/// @tags: mem memory bit bitmask get getbit big bigendian be
 fn Mem::GetBitBE(num, bit)
 {
     return (num >> (63 - bit)) & 1;
 }
 
-// This is the native x86 order.
+/// @returns: Value at the bit in LE order.
+/// @note: This is the native x86 order.
+/// @arg num: Number to read the bit from.
+/// @arg bit: The index of the bit.
+/// @tags: mem memory bit bitmask get getbit little littleendian le
 fn Mem::GetBitLE(num, bit)
 {
     return (num >> bit) & 1;
 }
 
 
-
+/// @returns: Boolean. TRUE if they are identical, else FALSE.
+/// @note: Shortcuts: Not timing secure.
+/// @arg a: First array to compare.
+/// @arg b: Second array to compare.
+/// @arg count: Amount of quads to compare.
+/// @tags: mem memory bit bitmask get getbit little littleendian le
 fn Mem::Cmp(a, b, count)
 {
     put i = 0;

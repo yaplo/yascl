@@ -5,6 +5,9 @@ use "lib/chunk.yap"
 use "lib/float.yap"
 use "lib/arena.yap"
 
+/// @returns: Length of a string.
+/// @arg str: quad cstring.
+/// @tags: string str len size length cstring
 fn Str::Len(str)
 {
     put len = 0;
@@ -18,6 +21,10 @@ fn Str::Len(str)
     return len;
 }
 
+/// @returns: Bool::TRUE if strings are identical, else Bool::FALSE.
+/// @arg a: quad cstring.
+/// @arg b: quad cstring.
+/// @tags: string str compare cmp strcmp isequal equal cstring
 fn Str::Cmp(a, b)
 {
     lab loop;
@@ -36,6 +43,9 @@ fn Str::Cmp(a, b)
     return Bool::FALSE;
 }
 
+/// @returns: Heap quad cstring
+/// @arg str: quad cstring.
+/// @tags: string str heap chunk copy copystr cstring
 fn Str::Copy(str)
 {
     put len = Str::Len(str)+1;
@@ -43,6 +53,11 @@ fn Str::Copy(str)
     Mem::Cpy(new, str, len);
     return new;
 }
+
+/// @returns: Arena heap cstring.
+/// @arg str: quad cstring.
+/// @arg ar: Arena.
+/// @tags: string str cstring
 fn Str::ArCopy(ar, str)
 {
     put len = Str::Len(str)+1;
@@ -51,8 +66,11 @@ fn Str::ArCopy(ar, str)
     return new;
 }
 
-
-
+/// @returns: number encoded as a static buffer cstring.
+/// @note: Supports up to base 36.
+/// @arg numb: unsigned integer.
+/// @arg base: unsigned integer.
+/// @tags: string str cstring format int convert uint
 fn Str::FromIntBase(numb, base)
 {
     static 256 ~ buffer;
@@ -71,6 +89,11 @@ fn Str::FromIntBase(numb, base)
     return buffer : i;
 }
 
+/// @returns: number encoded as a static buffer cstring.
+/// @note: Supports up to base 36.
+/// @arg numb: signed integer.
+/// @arg base: unsigned integer.
+/// @tags: string str cstring format int convert uint
 fn Str::FromSignedBase(numb, base)
 {
     jump positive ~ Mem::GetBitBE(numb, 0) ^ 1;
@@ -84,6 +107,10 @@ fn Str::FromSignedBase(numb, base)
     return Str::FromIntBase(numb, base);
 }
 
+/// @returns: Unsigned integer.
+/// @note: Supports up to base 36. Can overflow; base is unchecked. Supports lowercase.
+/// @arg str: quad cstring.
+/// @tags: string str int format toint cstring
 fn Str::ToIntBase(str, base)
 {
     // supports digits: 0-9, A-Z, a-z
@@ -113,9 +140,23 @@ fn Str::ToIntBase(str, base)
     return numb;
 }
 
+/// @returns: Unsigned integer from decimal cstr.
+/// @note: Can overflow; base is unchecked.
+/// @arg str: quad cstring.
+/// @tags: string str cstring decimal int uint convert format
 fn Str::ToInt  (str) { return Str::ToIntBase  (str, 10); }
+
+
+/// @returns: unsigned number encoded as a static buffered cstring.
+/// @note: Decodes from decimal.
+/// @arg int: unsigned integer.
+/// @tags: string str cstring format int convert uint convert format
 fn Str::FromInt(int) { return Str::FromIntBase(int, 10); }
 
+/// @returns: Signed integer from decimal cstr.
+/// @note: Can overflow; base is unchecked.
+/// @arg str: quad cstring.
+/// @tags: string str cstring signed int convert format
 fn Str::ToSigned(str)
 {
     put numb = 0;
@@ -132,6 +173,10 @@ fn Str::ToSigned(str)
     return Str::ToInt(str) * sign;
 }
 
+/// @note: Copies forwards. Writes first byte of each src quad into dst.
+/// @arg bstr: Byte array to be written into.
+/// @arg qstr: Quad cstring to take values from.
+/// @tags: string str cstring mem memory copy backward forward bytes tobytes
 fn Str::ToBytes(bstr, qstr)
 {
     Mem::ToBytes(
@@ -142,6 +187,12 @@ fn Str::ToBytes(bstr, qstr)
 }
 
 
+/// @returns: Difference at the last checked quad. Zero if input strings are equal.
+/// @note: Stops checking if alpha is 0 or alpha and omega are not equal.
+/// Use Str::Cmp for comparissons.
+/// @arg alpha: Quad cstring.
+/// @arg omega: Quad cstring.
+/// @tags: string str diff cmp compare
 fn Str::Diff(alpha, omega)
 {
     put i = 0;
@@ -156,6 +207,14 @@ fn Str::Diff(alpha, omega)
     return ((alpha.i) - (omega.i));
 }
 
+
+/// @returns: Pointer to the character after the new null character.
+/// @note: Changes the first occurence of a character in a quad cstring to a
+/// null character. Usefull for splitting a cstring with character delimiters.
+/// Will buffer overflow if the character is not there.
+/// @arg buffer: Quad cstring.
+/// @arg delim: Quad character.
+/// @tags: string str split delim delimiter token
 fn Str::Token(buffer, delim)
 {
     put i = 0;
@@ -172,12 +231,19 @@ fn Str::Token(buffer, delim)
 }
 
 
-
+/// @returns: Boolean.
+/// @arg char: Quad character.
+/// @tags: string str character char isdigit number isnumber
 fn Str::IsDigit(char)
 {
     return (('0' - 1) < char) & 
            (('9' + 1) > char);
 }
+
+/// @returns: Boolean: is the character alphabetic?
+/// @note: case-insensitive.
+/// @arg char: Quad character.
+/// @tags: string str character char isalpha alpha alphabet alphabetical isletter letter
 fn Str::IsAlpha(char)
 {
     return 
@@ -190,6 +256,9 @@ fn Str::IsAlpha(char)
         );
 }
 
+/// @returns: Boolean.
+/// @arg str: Quad cstring.
+/// @tags: string str cstring isdigit number isnumber
 fn Str::IsNumber(str)
 {
     put i = 0;
@@ -208,6 +277,14 @@ fn Str::IsNumber(str)
 
 
 
+/// @returns: Pointer to the end of the buffer.
+/// @note:   Buffer overflow possible.
+/// @arg buffer: Buffer to write a quad cstring into.
+/// @arg pattern: Formatting buffer.
+/// %d -> uint decimal, %D -> signed int decimal, %c -> quad char, %b -> binary,
+/// %s -> quad cstring, %f -> float64.
+/// @arg args: Formatting arguments.
+/// @tags: string str cstring format debug print fmt
 fn weak Str::Format(buffer, pattern, args)
 {
     lab loop;

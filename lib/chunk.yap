@@ -58,7 +58,10 @@ lab done;
 
 
 
-// --- user heap ---
+/// @returns: A pointer to a new heap buffer.
+/// @note: Returns a Mem::NULL for words = 0. Not zeroed.
+/// @arg words: The size of the new buffer.
+/// @tags: heap allocate chunk malloc
 fn Chunk::New(words)
 {
     jump guard_zero_words ~ words == 0;
@@ -144,6 +147,9 @@ fn Chunk::Local::After(chunk)
     return chunk : ((chunk.Chunk::FB::UNITS) * Chunk::FB);
 }
 
+/// @note: No double free safeguard.
+/// @arg ptr: Pointer which should be freed.
+/// @tags: heap chunk free
 fn Chunk::Void(ptr)
 {
     put head = ptr : (0 - Chunk::FB);

@@ -26,7 +26,8 @@ seq HT::Config
     INITIAL_CAPACITY = 16 // must be non-zero
 }
 
-
+/// @returns: Pointer to new heap hash table.
+/// @tags: hash table hashtable dict dictionary map structure heap chunk
 fn HT::Create()
 {
     // i am very boldly assuming that the heap is infinite in size.
@@ -48,7 +49,8 @@ fn HT::Create()
     return ht;
 }
 
-
+/// @note: Frees a hash table.
+/// @tags: hash table hashtable dict dictionary map structure heap chunk string cstring
 fn HT::Void(ht)
 {
     // first void Str::Copy'd keys.
@@ -74,6 +76,9 @@ seq HT::FNV
     PRIME   = 1099511628211,
 }
 
+/// @returns: Hash of a string.
+/// @arg key: cstring
+/// @tags: hash table hashtable dict dictionary map structure string cstring
 fn HT::HashKey(key)
 {
     put hash = HT::FNV::OFFSET;
@@ -90,6 +95,9 @@ fn HT::HashKey(key)
     return hash;
 }
 
+/// @returns: Boolean.
+/// @arg key: cstring.
+/// @tags: hash table hashtable dict dictionary map structure string cstring has in exists
 fn HT::Has(ht, key)
 {
     // capacity is always a power of two,
@@ -116,7 +124,9 @@ lab present; return Bool::TRUE;
 lab absent;  return Bool::FALSE;
 }
 
-
+/// @returns: cstring if found, else Mem::NULL;
+/// @arg key: cstring.
+/// @tags: hash table hashtable dict dictionary map structure string cstring get access
 fn HT::Get(ht, key)
 {
     // capacity is always a power of two,
@@ -154,7 +164,8 @@ lab not_found;
 }
 
 
-
+/// @note: Local function. Supports overwriting.
+/// @tags: hash table hashtable dict dictionary map structure string cstring set
 fn HT::Local::Set(entries, capacity, key, value, plength)
 {
     put hash = HT::HashKey(key);
@@ -195,7 +206,8 @@ lab done;
 }
 
 
-
+/// @returns: Doubles the size of the hashtable.
+/// @tags: hash table hashtable dict dictionary map structure string cstring grow expand
 fn HT::Expand(ht)
 {
     put new_capacity = (ht.HT::CAPACITY) * 2;
@@ -229,7 +241,11 @@ fn HT::Expand(ht)
     put ht.HT::CAPACITY = new_capacity;
 }
 
-
+/// @returns: Sets the value on key to value.
+/// @note: Supports overwriting. Set to Mem::NULL to effectively delete a value.
+/// @arg key: Where to set the value.
+/// @arg value: What to set it to.
+/// @tags: hash table hashtable dict dictionary map structure string cstring set setat remove delete
 fn HT::Set(ht, key, value)
 {
     jump skip_expand ~ (ht.HT::LENGTH) < ((ht.HT::CAPACITY) / 2);

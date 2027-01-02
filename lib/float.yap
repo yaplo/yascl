@@ -10,9 +10,11 @@
 use "lib/str.yap"
 use "lib/astr.yap"
 
+/// @returns: The float value of man.
+/// @note: Warning! Slow! Don't use for constants. Returns +0.0 for 0.
+/// @arg man: An integer.
+/// @tags: float double floating IEE IEE754 int convert conversion tofloat fromint
 fn Float::FromInt(man)
-    // warning! slow!
-    // don't use for constants.
 {
     jump zero ~ man == 0;
 
@@ -29,6 +31,8 @@ lab zero;
     return 0;
 }
 
+/// @returns: The uint value of a float rounded down.
+/// @tags: float double floating IEE IEE754 int convert conversion fromfloat toint
 fn Float::ToInt(float)
 {
     put exp_raw = (float >> 52) & ((1 << 11) - 1);
@@ -41,7 +45,8 @@ fn Float::ToInt(float)
 lab subnormal;
     return 0;
 }
-
+/// @returns: The signed integer value of a float rounded down.
+/// @tags: float double floating IEE IEE754 int convert conversion fromfloat toint signed
 fn Float::ToSigned(float)
 {
     put sign = float >> 63;
@@ -52,18 +57,25 @@ fn Float::ToSigned(float)
     return int;
 }
 
-
+/// @returns: Absolute value of a float.
+/// @tags: float double floating IEE IEE754 abs distance absolute
 fn Float::Abs(float)
 {
     return float & ((1 << 63) - 1);
 }
+
+/// @returns: Negated value of a float.
+/// @tags: float double floating IEE IEE754 negate negative
 fn Float::Neg(float)
 {
     return float ^ (1 << 63);
 }
 
 
-
+/// @returns: base raised to power.
+/// @arg base: Floating point number.
+/// @arg power: Signed integer.
+/// @tags: float double floating IEE IEE754 exponentiation power raise pow exp powf
 fn Float::IntPow(base, power)
 {
     jump pos ~ (power >> 63) == 0;
@@ -80,6 +92,9 @@ fn Float::IntPow(base, power)
     return res;
 }
 
+/// @returns: A heap string to a given precision (truncated).
+/// @arg prec: The amount of decimal places.
+/// @tags: float double floating IEE IEE754 heap chunk string format str
 fn Float::ToStr(float, prec)
 {
     put output = AStr::Create();
@@ -116,9 +131,12 @@ fn Float::ToStr(float, prec)
 }
 
 
-
+/// @returns: Calculates the sqrt with the Babylonian (Heron's) method for a given amount of iterations.
+/// @note: Assumes n > 0.
+/// @arg x: Float number to calculate the root of.
+/// @arg n: The amount of iterations for the algorithm.
+/// @tags: float double floating IEE IEE754 sqrt heron babylonian math
 fn Float::BabSqrtIter(x, n)
-    // assuming n > 0
 {
     put r = #1.0;
     lab loop;
@@ -130,6 +148,10 @@ fn Float::BabSqrtIter(x, n)
     return r;
 }
 
+/// @returns: Calculates the sqrt with the Babylonian (Heron's) method.
+/// @note: Does 10 iterations.
+/// @arg x: Float number to calculate the root of.
+/// @tags: float double floating IEE IEE754 sqrt heron babylonian math
 fn Float::BabSqrt(x)
 {
     return Float::BabSqrtIter(x, 10);
@@ -141,6 +163,10 @@ seq Float::FastSqrt
     MAGIC = 2303591209400008704,
 }
 
+/// @returns: Calculates the sqrt.
+/// @note: Magic.
+/// @arg x: Float number to calculate the root of.
+/// @tags: float double floating IEE IEE754 sqrt heron math magic divine voodo
 fn Float::FastSqrt(x)
 {
     // the mantissa must be in the interal [1,2).
@@ -177,13 +203,17 @@ fn Float::FastSqrt(x)
     return t;
 }
 
+/// @returns: Calculates sqrt using the default method.
+/// @note: Does FastSqrt.
+/// @arg x: Float number to calculate the root of.
+/// @tags: float double floating IEE IEE754 sqrt heron math
 fn Float::Sqrt(x)
 {
-    // default square root.
-    // change algorithm here.
     return Float::FastSqrt(x);
 }
 
+/// @returns: Clamped floating point value.
+/// @tags: float double floating IEE IEE754 clamp min max
 fn Float::Clamp(x, min, max)
 {
     jump bigger_min ~ x ~> min;

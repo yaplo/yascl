@@ -6,6 +6,9 @@ use "lib/chunk.yap"
 use "lib/bool.yap"
 use "lib/dyn.yap"
 
+/// @returns: A quad string as a byte string.
+/// @note: Internal function. Supports up to 32768 characters.
+/// @tags: path filesystem file storage drive
 fn FS::ConvertPath(qpath)
 {
     static 4096 ~ bpath;
@@ -13,7 +16,11 @@ fn FS::ConvertPath(qpath)
     return bpath;
 }
 
-
+/// @returns: -1 on error, else a non-negative file descriptor.
+/// @note: Internal function. Uses Sys::TryCall.
+/// @arg flags: Access and behavior options, i.e. access mode.
+/// @arg mode: Initial permissions.
+/// @tags: path filesystem file storage drive open
 fn weak FS::Sys::Open(path, flags, mode)
 {
     return Sys::TryCall(
@@ -25,6 +32,10 @@ fn weak FS::Sys::Open(path, flags, mode)
     );
 }
 
+/// @returns: A heap allocated FS::Struct::Stat.
+/// @note: Internal function.
+/// @arg fd: File descriptor.
+/// @tags: path filesystem file storage drive metadata stat stats heap chunk
 fn FS::Sys::Stat(fd)
 {
     put stat = Chunk::New(FS::Struct::Stat);
@@ -34,7 +45,9 @@ fn FS::Sys::Stat(fd)
 }
 
 
-
+/// @returns: The size of a file in bytes.
+/// @note: Internal function. UB on failiure.
+/// @tags: path filesystem file storage drive size length len
 fn FS::Sys::Size(fd)
 {
     put stat = FS::Sys::Stat(fd);
@@ -43,6 +56,8 @@ fn FS::Sys::Size(fd)
     return size;
 }
 
+/// @note: Uses Sys::TryCall.
+/// @tags: path filesystem file storage drive
 fn FS::Sys::Close(fd)
 {
     return Sys::TryCall(
@@ -52,6 +67,9 @@ fn FS::Sys::Close(fd)
     );
 }
 
+/// @returns: A boolean if the path is a directory.
+/// @note: UB on failiure.
+/// @tags: path filesystem file storage drive isdir dir
 fn FS::IsDir(path)
 {
     put fd = FS::Sys::Open(path, FS::Mode::RDONLY);
@@ -66,6 +84,9 @@ fn FS::IsDir(path)
     return is_dir;
 }
 
+/// @returns: The size of the path in bytes.
+/// @note: UB on failiure.
+/// @tags: path filesystem file storage drive size length
 fn FS::Size(path)
 {
     put fd = FS::Sys::Open(path, FS::Mode::RDONLY);
@@ -74,6 +95,9 @@ fn FS::Size(path)
     return size;
 }
 
+/// @returns: The contents of a file. Each byte is turned into a quad.
+/// @note: UB on failiure.
+/// @tags: path filesystem file storage drive read load contents
 fn FS::Read(path)
 {
     put fd = FS::Sys::Open(path, FS::Mode::RDONLY);
@@ -98,7 +122,9 @@ fn FS::Read(path)
     return qfile;
 }
 
-
+/// @arg qfile: A quad stirng.
+/// @note: Each character is truncated to one byte.
+/// @tags: path filesystem file storage drive
 fn FS::Write(path, qfile)
 {
     put fd = FS::Sys::Open(path, 
@@ -143,6 +169,10 @@ seq FS::Dir::Config
     BUFFER_SIZE = 40000,
 }
 
+/// @returns: Record length of the entry.
+/// @note: Internal function. Pushes a FS::Dir::Ent to the listing list.
+/// @arg only_real_entries: Ignore '.' and '..' if non-zero.
+/// @tags: path filesystem file storage drive
 fn FS::Dir::ParseDirEnt(buffer, listing, only_real_entries)
 {
     put rec_len_ptr = buffer + FS::Struct::Dirent::RECLEN;
@@ -176,13 +206,19 @@ fn FS::Dir::ParseDirEnt(buffer, listing, only_real_entries)
     return record_length;
 }
 
+/// @returns: Entries of a folder as a dyn on FS::Dir::Ent.
+/// @note: Only for backwards compatabillity.
+/// @tags: path filesystem file storage drive
 fn FS::Dir(path)
 {
     return FS::Dir2(path, Bool::FALSE);
 }
 
+/// @returns: Entries of a folder as a dyn on FS::Dir::Ent.
+/// @note: Only for backwards compatabillity.
+/// @arg only_real_entries: Ignore '.' and '..' if non-zero.
+/// @tags: path filesystem file storage drive dir listdir contents list
 fn FS::Dir2(path, only_real_entries)
-    // gives back Dyn<FS::Dir::Ent>
 {
     jump not_a_dir ~ Bool::Not(FS::IsDir(path));
 

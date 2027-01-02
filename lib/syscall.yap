@@ -47,6 +47,11 @@ seq SYSCALL
 
 
 
+/// @returns: Syscall return value.
+/// @note:   Prints the error message.
+/// @arg caller: Caller quad cstring for the error message.
+/// @arg code: Syscall code.
+/// @tags: syscall try trycall
 fn weak Sys::TryCall(caller, code, a1, a2, a3, a4, a5)
 {
     put retval = syscall(code, a1, a2, a3, a4, a5);
@@ -60,12 +65,15 @@ fn weak Sys::TryCall(caller, code, a1, a2, a3, a4, a5)
 }
 
 
-
+/// @returns: Bool if a syscall retval is an error code.
+/// @tags: syscall error iserror check
 fn Sys::Error(retval)
 {
     return retval > (0 - 4095);
 }
 
+/// @returns: Quad string error code from retval.
+/// @tags: syscall error errormessage message debug
 fn Sys::ErrorMsg(retval)
 {
     put code = 0 - retval;

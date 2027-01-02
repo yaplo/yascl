@@ -13,17 +13,24 @@ seq Dyn
     CONTAINER,
 }
 
+/// @returns: Current size of a dynamic list.
+/// @note: Not capacity!
+/// @tags: list dyn array vector vec len length size
 fn Dyn::Size(list)
 {
     return list.Dyn::SIZE;
 }
+
+/// @returns: Shorthand for get/set access of a dynamic list.
+/// @tags: list dyn array vector vec get set ptr access
 fn Dyn::Ptr(list)
-    // shorthand for get/set access.
 {
     return list.Dyn::CONTAINER;
 }
 
-
+/// @returns: A new dynamic list.
+/// @note: Starting capacity is Dyn::Config::DEFAULT_CAPACITY.
+/// @tags: list dyn array vector vec chunk heap
 fn Dyn::Create()
 {
     put list = Chunk::New(Dyn);
@@ -33,6 +40,9 @@ fn Dyn::Create()
     return list;
 }
 
+/// @returns: A shallow copy of a dynamic list.
+/// @arg src: List to copy.
+/// @tags: list dyn array vector vec chunk heap
 fn Dyn::Copy(src)
 {
     put ptr = Dyn::Ptr(src);
@@ -45,14 +55,18 @@ fn Dyn::Copy(src)
     return dst;
 }
 
-
+/// @note: Frees both the backing buffer and the container.
+/// @tags: list dyn array vector vec chunk heap free
 fn Dyn::Void(list)
 {
     Chunk::Void(list.Dyn::CONTAINER);
     Chunk::Void(list);
 }
 
-
+/// @returns: If a resize was performed / if the new caps was valid.
+/// @note: A cap is valid if it is non-zero and larger than the current size.
+/// @arg cap: The new capacity for the list.
+/// @tags: list dyn array vector vec resize recap grow
 fn Dyn::Recap(list, cap)
 {
     jump invalid ~ cap == 0;
@@ -77,7 +91,8 @@ lab invalid;
     return Bool::FALSE;
 }
 
-
+/// @note: Increases the size of a list by 1 and performs a Dyn::Recap if needed.
+/// @tags: list dyn array vector vec grow
 fn Dyn::Inc(list)
 {
     put capa = list.Dyn::CAPACITY;
@@ -92,9 +107,10 @@ fn Dyn::Inc(list)
     return size;
 }
 
+/// @returns: Boolean success.
+/// @note: Only failure is bounds violation.
+/// @tags: list dyn array vector vec insert
 fn Dyn::Insert(list, index, elem)
-    // returns success.
-    // only failure is bounds violation. 
 {
     jump out_of_bounds ~ index > (list.Dyn::SIZE);
     Dyn::Inc(list);
@@ -114,6 +130,9 @@ lab out_of_bounds;
 
 
 
+/// @returns: Boolean success.
+/// @note: Only failure is bounds violation.
+/// @tags: list dyn array vector vec remove erase removeat delete deleteat
 fn Dyn::Erase(list, index)
     // returns success.
     // only failure is bounds violation. 
@@ -134,16 +153,19 @@ lab out_of_bounds;
     return Bool::FALSE;
 }
 
-
+/// @note: Pushes a value to end of list.
+/// @arg elem: Value to push.
+/// @tags: list dyn array vector vec push append add insert stack addfirst
 fn Dyn::Push(list, elem)
-    // push to end of list.
 {
     put idx = Dyn::Inc(list);
     put Dyn::Ptr(list).idx = elem;
 }
 
+/// @returns: The removed element.
+/// @note: Pop from end of list. Returns Mem::NULL if the list is empty.
+/// @tags: list dyn array vector vec pop stack removelast
 fn Dyn::Pop(list)
-    // pop from end of list.
 {
     jump empty ~ (list.Dyn::SIZE) == 0;
 
@@ -157,8 +179,10 @@ lab empty;
     return Mem::NULL;
 }
 
-
-
+/// @note: TODO: THIS IS CURRENTLY BROKEN FOR EMPTY LISTS!
+/// @arg list: The list to which the elements will be appended to.
+/// @arg other: The list which whose values are appended and remains unchanged.
+/// @tags: list dyn array vector vec concat addall extend
 fn Dyn::Merge(list, other)
 {
     put list_size  = Dyn::Size(list);

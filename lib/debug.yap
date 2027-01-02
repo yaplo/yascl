@@ -7,6 +7,11 @@ use "lib/str.yap"
 use "lib/io.yap"
 use "lib/dyn.yap"
 
+/// @note: Can only print up to 16384 characters.
+/// @arg fd: File descriptor.
+/// @arg pattern: Formatting string.
+/// @arg args: Formatting arguments.
+/// @tags: print debug io printf
 fn weak fprint(fd, pattern, args)
 {
     static 16384 ~ buffer;
@@ -17,10 +22,20 @@ fn weak fprint(fd, pattern, args)
         Str::Len(buffer),
     );
 }
+
+/// @note: Prints to stdout. Can only print up to 16384 characters.
+/// @arg pattern: Formatting string.
+/// @arg args: Formatting arguments.
+/// @tags: print debug io printf
 fn weak print(pattern, args)
 {
     fprint(IO::STD::OUT, pattern, args);
 }
+
+/// @note: Prints to stderr. Can only print up to 16384 characters.
+/// @arg pattern: Formatting string.
+/// @arg args: Formatting arguments.
+/// @tags: print debug io printf
 fn weak eprint(pattern, args)
 {
     fprint(IO::STD::ERR, pattern, args);
@@ -30,6 +45,8 @@ fn weak eprint(pattern, args)
 use "lib/fs.yap"
 use "lib/mem.yap"
 
+/// @note: Use tools/heap.py to parse.
+/// @tags: debug heap chunk
 fn dump_heap(path)
 {
     print("[DEBUG] heap dump in progress\n");
